@@ -172,11 +172,11 @@ export function Chat({
               <CardlyLogo size={72} />
               <div>
                 <h1 className="text-balance text-lg font-semibold md:text-xl">
-                  Convierte una idea suelta en una tarjeta lista para el kanban
+                  Convierte una idea o un bug en una tarjeta lista para trabajar
                 </h1>
                 <p className="mx-auto mt-2 max-w-md text-balance text-sm text-muted">
-                  Describe una funcionalidad o un bug con tus palabras. Recibes una
-                  tarjeta estructurada, con el mismo formato para todo el equipo.
+                  Escribe con tus palabras, sin plantillas ni campos que rellenar.
+                  Recibes una tarjeta con el mismo formato para todo el equipo.
                 </p>
 
                 {/* Los cuatro apartados salen de la prosa y pasan a ser una

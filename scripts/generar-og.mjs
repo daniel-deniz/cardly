@@ -38,8 +38,8 @@ const portada = `
   <g transform="translate(110, 200) scale(4.0625)">${marca(NARANJA)}</g>
 
   <text x="420" y="250" font-family="Ubuntu, Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#111111">Cardly</text>
-  <text x="420" y="318" font-family="Ubuntu, Helvetica, Arial, sans-serif" font-size="34" fill="#4a4a4a">Convierte una idea suelta en una tarjeta</text>
-  <text x="420" y="364" font-family="Ubuntu, Helvetica, Arial, sans-serif" font-size="34" fill="#4a4a4a">lista para el kanban.</text>
+  <text x="420" y="318" font-family="Ubuntu, Helvetica, Arial, sans-serif" font-size="34" fill="#4a4a4a">Convierte una idea o un bug en una</text>
+  <text x="420" y="364" font-family="Ubuntu, Helvetica, Arial, sans-serif" font-size="34" fill="#4a4a4a">tarjeta lista para trabajar.</text>
 
   <text x="420" y="446" font-family="Ubuntu, Helvetica, Arial, sans-serif" font-size="25" fill="#9e3916" font-weight="600">Título · Descripción · Requisitos · Validación</text>
 </svg>`;
