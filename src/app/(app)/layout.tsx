@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { listConversations } from "@/lib/conversations";
 import { Sidebar } from "@/components/Sidebar";
@@ -9,14 +8,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) redirect("/login");
-
-  const conversations = await listConversations();
+  // Ya no se redirige a /login: la demo es abierta y quien llega por primera vez
+  // no tiene sesión hasta que envía su primer mensaje. La sesión anónima la crea
+  // la ruta de chat.
+  const esVisitante = !user || user.is_anonymous === true;
+  const conversations = user ? await listConversations() : [];
 
   return (
-    <div className="flex h-screen">
-      <Sidebar conversations={conversations} userEmail={user.email ?? ""} />
-      <div className="flex-1 overflow-hidden">{children}</div>
+    <div className="flex h-dvh">
+      <Sidebar
+        conversations={conversations}
+        userEmail={esVisitante ? null : (user?.email ?? null)}
+      />
+      <div className="min-w-0 flex-1 overflow-hidden">{children}</div>
     </div>
   );
 }

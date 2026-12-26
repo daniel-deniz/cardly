@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowUp } from "lucide-react";
+import type { Restantes } from "@/lib/cuota";
 import { CardlyAvatar } from "@/components/CardlyAvatar";
+import { ContadorDeCuota } from "@/components/ContadorDeCuota";
 import { CopyButton } from "@/components/CopyButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TypingIndicator } from "@/components/TypingIndicator";
@@ -27,10 +29,12 @@ export function Chat({
   conversationId,
   initialMessages,
   isNew,
+  restantes,
 }: {
   conversationId: string;
   initialMessages: UIMessage[];
   isNew: boolean;
+  restantes: Restantes;
 }) {
   const router = useRouter();
   const [input, setInput] = useState("");
@@ -103,6 +107,7 @@ export function Chat({
             {isBusy ? "Escribiendo…" : "Tu asistente de tarjetas de producto"}
           </p>
         </div>
+        <ContadorDeCuota restantes={restantes} />
         <ThemeToggle />
       </header>
 

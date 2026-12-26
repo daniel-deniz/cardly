@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { LogOut, Plus } from "lucide-react";
 import type { ConversationSummary } from "@/lib/conversations";
@@ -12,10 +10,11 @@ export function Sidebar({
   userEmail,
 }: {
   conversations: ConversationSummary[];
-  userEmail: string;
+  /** null cuando quien mira es un visitante de la demo, con sesión anónima o sin ninguna. */
+  userEmail: string | null;
 }) {
   return (
-    <aside className="flex h-screen w-72 shrink-0 flex-col border-r border-border-subtle bg-surface">
+    <aside className="flex h-full w-72 shrink-0 flex-col border-r border-border-subtle bg-surface">
       <div className="flex items-center gap-2 px-4 pb-2 pt-4">
         <CardlyAvatar size={28} />
         <span className="text-sm font-semibold">Cardly</span>
@@ -40,18 +39,29 @@ export function Sidebar({
         )}
       </nav>
 
-      <div className="flex items-center gap-2 border-t border-border-subtle p-3">
-        <p className="min-w-0 flex-1 truncate text-xs text-neutral-500">{userEmail}</p>
-        <form action={signOut}>
-          <button
-            type="submit"
-            aria-label="Cerrar sesión"
-            title="Cerrar sesión"
-            className="grid size-8 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
-          >
-            <LogOut className="size-4" />
-          </button>
-        </form>
+      <div className="border-t border-border-subtle p-3">
+        {userEmail ? (
+          <div className="flex items-center gap-2">
+            <p className="min-w-0 flex-1 truncate text-xs text-neutral-500">{userEmail}</p>
+            <form action={signOut}>
+              <button
+                type="submit"
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
+                className="grid size-8 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
+              >
+                <LogOut className="size-4" />
+              </button>
+            </form>
+          </div>
+        ) : (
+          <p className="text-xs leading-relaxed text-neutral-500">
+            Estás probando la demo pública.{" "}
+            <Link href="/login" className="underline underline-offset-2 hover:text-foreground">
+              Entrar con una cuenta
+            </Link>
+          </p>
+        )}
       </div>
     </aside>
   );

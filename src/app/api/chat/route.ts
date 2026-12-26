@@ -29,11 +29,27 @@ function fallo(mensaje: string, status: number) {
 
 export async function POST(req: Request) {
   const supabase = await createClient();
-  const {
+  let {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return fallo("No autorizado", 401);
+  // Cardly es una demo abierta: quien llega sin sesión recibe una anónima aquí,
+  // en la primera petición que de verdad va a generar algo. Hacerlo en el proxy
+  // dejaría un usuario tirado por cada rastreador que pasara por la portada.
+  // Supabase limita estas altas a 30/hora por IP (supabase/config.toml).
+  if (!user) {
+    const { data, error } = await supabase.auth.signInAnonymously();
+
+    if (error || !data.user) {
+      console.error("[Cardly] no se pudo abrir la sesión de visitante", error);
+      return fallo(
+        "No se ha podido abrir la sesión de la demo. Recarga la página e inténtalo de nuevo.",
+        503
+      );
+    }
+
+    user = data.user;
+  }
 
   let cuerpo: { id?: unknown; messages?: unknown };
   try {

@@ -106,3 +106,33 @@ export async function registrarConsumo({
     console.error("[Cardly] no se pudo anotar el consumo", error);
   }
 }
+
+export type Restantes =
+  | { tipo: "contador"; quedan: number }
+  | { tipo: "sin-limite" }
+  | { tipo: "desconocido" };
+
+/**
+ * Lo que necesita la cabecera para enseñar "te quedan N de 3".
+ *
+ * Un límite que se explica se percibe como diseño; uno que salta sin avisar,
+ * como una aplicación rota.
+ */
+export async function restantesDelVisitante(): Promise<Restantes> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Todavía no ha escrito nada, así que aún no tiene sesión ni ha gastado nada.
+  if (!user) return { tipo: "contador", quedan: LIMITES.generacionesPorDia };
+
+  try {
+    const veredicto = evaluarCuota(await consultarCuota(supabase));
+    if (veredicto.permitido && veredicto.restantes === null) return { tipo: "sin-limite" };
+    return { tipo: "contador", quedan: veredicto.restantes ?? 0 };
+  } catch {
+    // Si no se puede consultar, mejor no enseñar un número inventado.
+    return { tipo: "desconocido" };
+  }
+}
