@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Config local del servidor de desarrollo para las herramientas del editor.
+.claude/
