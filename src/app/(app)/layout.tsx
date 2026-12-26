@@ -14,11 +14,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const esVisitante = !user || user.is_anonymous === true;
   const conversations = user ? await listConversations() : [];
 
+  // El RLS de team_members solo deja ver la fila propia, así que esto responde
+  // por quien pregunta y por nadie más.
+  const { data: fichaDeEquipo } = esVisitante
+    ? { data: null }
+    : await supabase.from("team_members").select("user_id").maybeSingle();
+
   return (
     <div className="flex h-dvh">
       <Sidebar
         conversations={conversations}
         userEmail={esVisitante ? null : (user?.email ?? null)}
+        esDelEquipo={Boolean(fichaDeEquipo)}
       />
       <div className="min-w-0 flex-1 overflow-hidden">{children}</div>
     </div>

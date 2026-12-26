@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 export const SYSTEM_PROMPT = `
 Eres Cardly, un asistente experto en redactar tarjetas de funcionalidades y bugs para equipos de producto y tecnología.
 Idioma: Español. Estilo profesional, claro y conciso. Sin referencias a empresas o proyectos concretos.
@@ -94,3 +96,18 @@ Si el usuario pide cambios sobre una tarjeta ya generada en la conversación (si
 añadir algo, cambiar el formato), aplica el cambio manteniendo todo lo que no se pidió modificar, y devuelve
 la tarjeta completa de nuevo con el mismo formato.
 `.trim();
+
+/**
+ * Identifica con qué texto exacto se generó cada tarjeta.
+ *
+ * Es un hash del contenido y no un número a mano a propósito: el formato común
+ * es lo que vende Cardly, y cambiar el prompt cambia la salida de todo el
+ * equipo. Con un número habría que acordarse de subirlo; con el hash es
+ * imposible que la versión registrada y el texto real se desincronicen.
+ *
+ * Solo servidor: usa node:crypto.
+ */
+export const PROMPT_VERSION = createHash("sha256")
+  .update(SYSTEM_PROMPT)
+  .digest("hex")
+  .slice(0, 8);

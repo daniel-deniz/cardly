@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CodeXml, LogOut, Menu, Plus, X } from "lucide-react";
+import { ChartNoAxesColumn, CodeXml, LogOut, Menu, Plus, X } from "lucide-react";
 import type { ConversationSummary } from "@/lib/conversations";
 import { CardlyAvatar } from "@/components/CardlyAvatar";
 import { ConversationItem } from "@/components/ConversationItem";
@@ -19,10 +19,12 @@ import { signOut } from "@/app/login/actions";
 export function Sidebar({
   conversations,
   userEmail,
+  esDelEquipo,
 }: {
   conversations: ConversationSummary[];
   /** null cuando quien mira es un visitante de la demo, con sesión anónima o sin ninguna. */
   userEmail: string | null;
+  esDelEquipo: boolean;
 }) {
   const [abierta, setAbierta] = useState(false);
   const pathname = usePathname();
@@ -96,6 +98,16 @@ export function Sidebar({
         <div className="border-t border-border-subtle p-3">
           {userEmail ? (
             <div className="flex items-center gap-2">
+              {esDelEquipo && (
+                <Link
+                  href="/admin"
+                  aria-label="Uso y coste"
+                  title="Uso y coste"
+                  className="grid size-8 shrink-0 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
+                >
+                  <ChartNoAxesColumn className="size-4" />
+                </Link>
+              )}
               <p className="min-w-0 flex-1 truncate text-xs text-neutral-500">{userEmail}</p>
               <form action={signOut}>
                 <button

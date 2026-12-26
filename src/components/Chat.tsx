@@ -11,6 +11,7 @@ import { CardlyAvatar } from "@/components/CardlyAvatar";
 import { ContadorDeCuota } from "@/components/ContadorDeCuota";
 import { CopyButton } from "@/components/CopyButton";
 import { EjemploDeTarjeta } from "@/components/EjemploDeTarjeta";
+import { VotarTarjeta } from "@/components/VotarTarjeta";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TypingIndicator } from "@/components/TypingIndicator";
 
@@ -192,8 +193,9 @@ export function Chat({
                         {text || <TypingIndicator />}
                       </div>
                       {text && !generandose && (
-                        <div className="mt-1">
+                        <div className="mt-1 flex items-center gap-1">
                           <CopyButton text={text} />
+                          <VotarTarjeta messageId={message.id} />
                         </div>
                       )}
                     </div>

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LIMITES, MODELO, costeEnMicros, type Consumo } from "@/lib/limites";
 import { log } from "@/lib/log";
+import { PROMPT_VERSION } from "@/lib/prompt";
 
 export type EstadoDeCuota = {
   generacionesHoy: number;
@@ -98,6 +99,7 @@ export async function registrarConsumo({
       cached_input_tokens: consumo.cachedInputTokens,
       output_tokens: consumo.outputTokens,
       cost_micros: costeEnMicros(MODELO, consumo),
+      prompt_version: PROMPT_VERSION,
     });
 
     if (error) log.error("consumo_no_anotado", error);

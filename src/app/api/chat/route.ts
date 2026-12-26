@@ -1,7 +1,7 @@
 import { openai } from "@ai-sdk/openai";
 import { streamText, type UIMessage, type ModelMessage } from "ai";
 import { createClient } from "@/lib/supabase/server";
-import { SYSTEM_PROMPT } from "@/lib/prompt";
+import { SYSTEM_PROMPT, PROMPT_VERSION } from "@/lib/prompt";
 import { LIMITES, MODELO, costeEnMicros } from "@/lib/limites";
 import { consultarCuota, evaluarCuota, registrarConsumo } from "@/lib/cuota";
 import { log, idCorto } from "@/lib/log";
@@ -161,6 +161,9 @@ export async function POST(req: Request) {
   ];
 
   const arrancado = Date.now();
+  // El id de la tarjeta se decide aquí y se le da al cliente como id del mensaje,
+  // para que pueda votarla sin tener que adivinar con qué fila se corresponde.
+  const idRespuesta = crypto.randomUUID();
 
   const resultado = streamText({
     model: openai(MODELO),
@@ -181,6 +184,7 @@ export async function POST(req: Request) {
       modelo: MODELO,
       entrada,
       salida,
+      prompt: PROMPT_VERSION,
       micros: costeEnMicros(MODELO, {
         inputTokens: entrada,
         cachedInputTokens: 0,
@@ -206,6 +210,7 @@ export async function POST(req: Request) {
 
   return resultado.toUIMessageStreamResponse({
     originalMessages: mensajesDelCliente,
+    generateMessageId: () => idRespuesta,
     // Sin esto el fallo viaja como un stream vacío con HTTP 200 y el usuario no ve nada.
     onError: (error) => {
       log.error("generacion_fallida", error, { conversacion: idCorto(id) });
@@ -231,7 +236,7 @@ export async function POST(req: Request) {
 
       const { error } = await supabase
         .from("messages")
-        .insert({ conversation_id: id, role: "assistant", content: texto });
+        .insert({ id: idRespuesta, conversation_id: id, role: "assistant", content: texto });
 
       if (error) log.error("respuesta_no_guardada", error, { conversacion: idCorto(id) });
       // updated_at lo mueve el trigger conversations_tocar_updated_at.
