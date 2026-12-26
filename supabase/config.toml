@@ -63,8 +63,11 @@ enabled = true
 schema_paths = []
 
 [db.seed]
-# If enabled, seeds the database after migrations during a db reset.
-enabled = true
+# Desactivado: las cuentas de prueba las crea scripts/seed-local.mjs con la API
+# de administración. Un seed.sql que escriba en auth.users a mano rompe el
+# login ("Database error querying schema"), porque GoTrue lee como no nulas
+# unas columnas de token que el insert deja a NULL.
+enabled = false
 # Specifies an ordered list of seed files to load during db reset.
 # Supports glob patterns relative to supabase directory: "./seeds/*.sql"
 sql_paths = ["./seed.sql"]
