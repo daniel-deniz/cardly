@@ -175,14 +175,24 @@ export function Chat({
                   Convierte una idea suelta en una tarjeta lista para el kanban
                 </h1>
                 <p className="mx-auto mt-2 max-w-md text-balance text-sm text-muted">
-                  Descríbelo con tus palabras y recibes título, descripción, requisitos y
-                  criterios de validación. El mismo formato, lo escriba quien lo escriba.
+                  Describe una funcionalidad o un bug con tus palabras. Recibes una
+                  tarjeta estructurada, con el mismo formato para todo el equipo.
+                </p>
+
+                {/* Los cuatro apartados salen de la prosa y pasan a ser una
+                    línea aparte: cuatro etiquetas se leen de un vistazo y una
+                    lista con comas dentro de una frase, no. Además es lo mismo
+                    que enseña la imagen de portada al compartir el enlace. */}
+                <p className="mt-3 text-xs text-muted">
+                  Título <span className="opacity-40">·</span> Descripción{" "}
+                  <span className="opacity-40">·</span> Requisitos{" "}
+                  <span className="opacity-40">·</span> Validación
                 </p>
               </div>
 
               <EjemploDeTarjeta />
 
-              <p className="mt-1 text-xs text-muted">o prueba con un ejemplo</p>
+              <p className="mt-1 text-xs text-muted">o empieza con uno de estos</p>
 
               {/* Sin relleno fijo: el borde basta para que se vean pulsables y
                   el relleno aparece al pasar por encima. Tres cajas llenas

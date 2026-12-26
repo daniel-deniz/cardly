@@ -41,7 +41,7 @@ export function EjemploDeTarjeta() {
         <ChevronDown
           className={`size-4 shrink-0 transition-transform ${abierto ? "rotate-180" : ""}`}
         />
-        <span>Ver un ejemplo de lo que genera</span>
+        <span>Ver una tarjeta de ejemplo</span>
       </button>
 
       {abierto && (
