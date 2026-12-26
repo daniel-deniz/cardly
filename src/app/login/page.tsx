@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { CardlyAvatar } from "@/components/CardlyAvatar";
+import { CardlyLogo } from "@/components/CardlyLogo";
 import { signIn } from "./actions";
 
 export default function LoginPage() {
@@ -14,7 +14,7 @@ export default function LoginPage() {
         className="w-full max-w-sm space-y-4 rounded-2xl border border-border-subtle bg-surface-strong p-8 shadow-sm"
       >
         <div className="flex flex-col items-center gap-3 text-center">
-          <CardlyAvatar size={64} />
+          <CardlyLogo size={64} />
           <div>
             <h1 className="text-xl font-semibold">Cardly</h1>
             <p className="text-sm text-neutral-500">
@@ -58,7 +58,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-lg bg-brand-500 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600 disabled:opacity-50"
+          className="w-full rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-50"
         >
           {pending ? "Entrando…" : "Entrar"}
         </button>

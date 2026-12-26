@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CardlyAvatar } from "@/components/CardlyAvatar";
+import { CardlyLogo } from "@/components/CardlyLogo";
 
 /**
  * Cubre tanto una conversación que no existe como una página a la que no se
@@ -10,7 +10,7 @@ import { CardlyAvatar } from "@/components/CardlyAvatar";
 export default function NotFound() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-      <CardlyAvatar size={64} />
+      <CardlyLogo size={64} />
       <div>
         <p className="text-base font-semibold">Aquí no hay nada</p>
         <p className="mx-auto mt-2 max-w-sm text-balance text-sm text-neutral-500">
@@ -19,7 +19,7 @@ export default function NotFound() {
       </div>
       <Link
         href="/"
-        className="rounded-full bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600"
+        className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
       >
         Empezar una conversación nueva
       </Link>

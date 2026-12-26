@@ -23,14 +23,17 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Naranja tomado de la corbata del orangután */
-  --color-brand-50: #fff5ed;
-  --color-brand-100: #ffe8d5;
-  --color-brand-200: #ffcdaa;
-  --color-brand-400: #ff9147;
-  --color-brand-500: #f97316;
-  --color-brand-600: #e35d05;
-  --color-brand-700: #bc4508;
+  /* Naranja oficial de Ubuntu (#E95420, design.ubuntu.com). El 500 es la marca;
+     para relleno con texto blanco hay que usar el 600, que es el primero que
+     pasa AA (4,86 frente a 3,65 del 500). El 400 es para texto naranja sobre
+     fondo oscuro, donde el 500 ya va justo. */
+  --color-brand-50: #fdf1ed;
+  --color-brand-100: #fbe4db;
+  --color-brand-200: #f7beaa;
+  --color-brand-400: #f08763;
+  --color-brand-500: #e95420;
+  --color-brand-600: #c6471b;
+  --color-brand-700: #9e3916;
 }
 
 .dark {

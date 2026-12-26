@@ -7,7 +7,7 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowUp, Square } from "lucide-react";
 import type { Restantes } from "@/lib/cuota";
 import { LIMITES } from "@/lib/limites";
-import { CardlyAvatar } from "@/components/CardlyAvatar";
+import { CardlyLogo } from "@/components/CardlyLogo";
 import { ContadorDeCuota } from "@/components/ContadorDeCuota";
 import { CopyButton } from "@/components/CopyButton";
 import { EjemploDeTarjeta } from "@/components/EjemploDeTarjeta";
@@ -115,7 +115,7 @@ export function Chat({
     <div className="flex h-full flex-col bg-background">
       {/* pl-14 en móvil deja sitio al botón del cajón de conversaciones. */}
       <header className="flex items-center gap-3 border-b border-border-subtle py-3 pl-14 pr-4 md:px-6">
-        <CardlyAvatar size={36} />
+        <CardlyLogo size={36} />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold leading-tight">Cardly</p>
           <p className="truncate text-xs text-neutral-500">
@@ -134,7 +134,7 @@ export function Chat({
         <div className="mx-auto max-w-2xl">
           {sinMensajes ? (
             <div className="flex flex-col items-center gap-4 pt-6 text-center md:pt-10">
-              <CardlyAvatar size={72} />
+              <CardlyLogo size={72} />
               <div>
                 <h1 className="text-balance text-lg font-semibold md:text-xl">
                   Convierte una idea suelta en una tarjeta lista para el kanban
@@ -177,7 +177,7 @@ export function Chat({
                 if (isUser) {
                   return (
                     <div key={message.id} className="cardly-aparece flex justify-end">
-                      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-500 px-4 py-2.5 text-sm text-white">
+                      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-600 px-4 py-2.5 text-sm text-white">
                         {text}
                       </div>
                     </div>
@@ -186,7 +186,7 @@ export function Chat({
 
                 return (
                   <div key={message.id} className="cardly-aparece flex gap-3">
-                    <CardlyAvatar />
+                    <CardlyLogo />
                     <div className="min-w-0 flex-1">
                       <div className="w-fit max-w-full whitespace-pre-wrap rounded-2xl rounded-tl-md border border-border-subtle bg-surface px-4 py-3 text-sm">
                         {/* Mientras no ha llegado texto, los puntos evitan una burbuja vacía. */}
@@ -205,7 +205,7 @@ export function Chat({
 
               {status === "submitted" && (
                 <div className="flex gap-3">
-                  <CardlyAvatar />
+                  <CardlyLogo />
                   <div className="w-fit rounded-2xl rounded-tl-md border border-border-subtle bg-surface px-4 py-3">
                     <TypingIndicator />
                   </div>
@@ -268,7 +268,7 @@ export function Chat({
               type="submit"
               disabled={!input.trim()}
               aria-label="Enviar"
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-500 text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowUp className="size-4" />
             </button>

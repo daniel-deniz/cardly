@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChartNoAxesColumn, CodeXml, LogOut, Menu, Plus, X } from "lucide-react";
 import type { ConversationSummary } from "@/lib/conversations";
-import { CardlyAvatar } from "@/components/CardlyAvatar";
+import { CardlyLogo } from "@/components/CardlyLogo";
 import { ConversationItem } from "@/components/ConversationItem";
 import { signOut } from "@/app/login/actions";
 
@@ -64,7 +64,7 @@ export function Sidebar({
         }`}
       >
         <div className="flex items-center gap-2 px-4 pb-2 pt-4">
-          <CardlyAvatar size={28} />
+          <CardlyLogo size={28} />
           <span className="text-sm font-semibold">Cardly</span>
           <button
             type="button"
@@ -79,7 +79,7 @@ export function Sidebar({
         <div className="p-3">
           <Link
             href="/"
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
           >
             <Plus className="size-4" />
             Nueva conversación
