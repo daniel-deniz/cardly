@@ -6,6 +6,9 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
+    // Los tests se ejecutan con el runner de Node, que resuelve el import con
+    // la extensión .ts puesta; sin esto tsc rechaza esa forma de importar.
+    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",

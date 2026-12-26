@@ -2,8 +2,9 @@ import { openai } from "@ai-sdk/openai";
 import { streamText, type UIMessage, type ModelMessage } from "ai";
 import { createClient } from "@/lib/supabase/server";
 import { SYSTEM_PROMPT } from "@/lib/prompt";
-import { LIMITES, MODELO } from "@/lib/limites";
+import { LIMITES, MODELO, costeEnMicros } from "@/lib/limites";
 import { consultarCuota, evaluarCuota, registrarConsumo } from "@/lib/cuota";
+import { log, idCorto } from "@/lib/log";
 
 // Sin esto se aplica el límite por defecto de la plataforma (10 s en Vercel
 // Hobby). Una tarjeta normal tarda ~4 s, pero un reintento del modelo se pasa
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
     const { data, error } = await supabase.auth.signInAnonymously();
 
     if (error || !data.user) {
-      console.error("[Cardly] no se pudo abrir la sesión de visitante", error);
+      log.error("sesion_visitante_fallida", error);
       return fallo(
         "No se ha podido abrir la sesión de la demo. Recarga la página e inténtalo de nuevo.",
         503
@@ -89,7 +90,14 @@ export async function POST(req: Request) {
     return fallo("No se pudo comprobar el límite de uso. Inténtalo en un minuto.", 503);
   }
 
-  if (!veredicto.permitido) return fallo(veredicto.motivo, 429);
+  if (!veredicto.permitido) {
+    log.info("generacion_bloqueada", {
+      usuario: idCorto(user.id),
+      anonimo: user.is_anonymous ?? false,
+      motivo: veredicto.motivo,
+    });
+    return fallo(veredicto.motivo, 429);
+  }
 
   // RLS hace que la conversación de otro usuario sea indistinguible de una que
   // no existe, así que esto no filtra nada.
@@ -110,7 +118,7 @@ export async function POST(req: Request) {
       // 23505 = ya hay una fila con ese id que el RLS nos oculta, es decir, es de
       // otra persona. Se responde igual que si no existiera.
       if (error.code === "23505") return fallo("Conversación no válida", 400);
-      console.error("[Cardly] error creando conversación", error);
+      log.error("conversacion_no_creada", error, { conversacion: idCorto(id) });
       return fallo("No se pudo crear la conversación", 500);
     }
   }
@@ -122,7 +130,7 @@ export async function POST(req: Request) {
     .order("created_at", { ascending: true });
 
   if (errorHistorial) {
-    console.error("[Cardly] no se pudo leer el historial", errorHistorial);
+    log.error("historial_no_leido", errorHistorial, { conversacion: idCorto(id) });
     return fallo("No se pudo recuperar la conversación", 500);
   }
 
@@ -140,7 +148,7 @@ export async function POST(req: Request) {
     .insert({ conversation_id: id, role: "user", content: textoDelUsuario });
 
   if (errorMensaje) {
-    console.error("[Cardly] no se pudo guardar el mensaje del usuario", errorMensaje);
+    log.error("mensaje_no_guardado", errorMensaje, { conversacion: idCorto(id) });
     return fallo("No se pudo guardar tu mensaje", 500);
   }
 
@@ -152,6 +160,8 @@ export async function POST(req: Request) {
     { role: "user", content: textoDelUsuario },
   ];
 
+  const arrancado = Date.now();
+
   const resultado = streamText({
     model: openai(MODELO),
     system: SYSTEM_PROMPT,
@@ -161,6 +171,24 @@ export async function POST(req: Request) {
 
   const anotarConsumo = async () => {
     const consumo = await resultado.totalUsage;
+    const entrada = consumo.inputTokens ?? 0;
+    const salida = consumo.outputTokens ?? 0;
+
+    log.info("generacion_completada", {
+      conversacion: idCorto(id),
+      anonimo: user.is_anonymous ?? false,
+      turno: turnosPrevios.length / 2 + 1,
+      modelo: MODELO,
+      entrada,
+      salida,
+      micros: costeEnMicros(MODELO, {
+        inputTokens: entrada,
+        cachedInputTokens: 0,
+        outputTokens: salida,
+      }),
+      ms: Date.now() - arrancado,
+    });
+
     await registrarConsumo({
       userId: user.id,
       conversationId: id,
@@ -180,7 +208,7 @@ export async function POST(req: Request) {
     originalMessages: mensajesDelCliente,
     // Sin esto el fallo viaja como un stream vacío con HTTP 200 y el usuario no ve nada.
     onError: (error) => {
-      console.error("[Cardly] error generando la tarjeta", error);
+      log.error("generacion_fallida", error, { conversacion: idCorto(id) });
       return "No se ha podido generar la tarjeta. Inténtalo de nuevo en un momento.";
     },
     // Mantiene el stream drenándose en el servidor aunque el visitante cierre la
@@ -205,7 +233,7 @@ export async function POST(req: Request) {
         .from("messages")
         .insert({ conversation_id: id, role: "assistant", content: texto });
 
-      if (error) console.error("[Cardly] no se pudo guardar la respuesta", error);
+      if (error) log.error("respuesta_no_guardada", error, { conversacion: idCorto(id) });
       // updated_at lo mueve el trigger conversations_tocar_updated_at.
     },
   });

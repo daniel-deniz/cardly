@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LIMITES, MODELO, costeEnMicros, type Consumo } from "@/lib/limites";
+import { log } from "@/lib/log";
 
 export type EstadoDeCuota = {
   generacionesHoy: number;
@@ -25,7 +26,7 @@ export async function consultarCuota(
 
   if (error || !data) {
     // Si no se puede comprobar la cuota NO se genera: ante la duda, no gastar.
-    console.error("[Cardly] no se pudo consultar la cuota", error);
+    log.error("cuota_no_consultada", error);
     throw new Error("No se pudo comprobar el límite de uso.");
   }
 
@@ -99,11 +100,9 @@ export async function registrarConsumo({
       cost_micros: costeEnMicros(MODELO, consumo),
     });
 
-    if (error) {
-      console.error("[Cardly] no se pudo anotar el consumo", error);
-    }
+    if (error) log.error("consumo_no_anotado", error);
   } catch (error) {
-    console.error("[Cardly] no se pudo anotar el consumo", error);
+    log.error("consumo_no_anotado", error);
   }
 }
 

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "seed:local": "node --env-file=.env.local scripts/seed-local.mjs",
-    "og": "node scripts/generar-og.mjs"
+    "og": "node scripts/generar-og.mjs",
+    "test": "node --test --experimental-strip-types \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.144",
