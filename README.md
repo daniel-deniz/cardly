@@ -1,30 +1,106 @@
 # Cardly
 
-Cardly es un asistente de IA para equipos de producto y tecnología: convierte una
-petición en lenguaje natural en una tarjeta de **funcionalidad** o **bug** lista para
-copiar/pegar en un kanban, con un formato consistente para todo el equipo.
+Convierte una idea suelta en una tarjeta lista para el kanban.
+
+Describes una funcionalidad o un bug con tus palabras y Cardly te devuelve una tarjeta
+con **título, descripción, requisitos y criterios de validación**, con el mismo formato
+para todo el equipo.
+
+Está publicado como demo abierta: se puede probar sin registrarse.
+
+![Cardly](public/og.png)
 
 ## Stack
 
-- [Next.js](https://nextjs.org) (App Router) + Tailwind CSS, desplegado en Vercel.
+- [Next.js 16](https://nextjs.org) (App Router, Turbopack) + Tailwind CSS v4, en Vercel.
 - [Vercel AI SDK](https://ai-sdk.dev) (`useChat`, `streamText`) para el chat con streaming.
-- [Supabase](https://supabase.com): Auth (alta de usuarios manual, sin registro público)
-  + Postgres para conversaciones e historial, con RLS por usuario.
-- OpenAI (`gpt-5.5` por defecto, configurable con `OPENAI_MODEL`) para la generación de tarjetas.
+- [Supabase](https://supabase.com): Auth (sesiones anónimas para la demo, email para el
+  equipo) y Postgres con RLS por usuario.
+- OpenAI `gpt-5.5`, configurable con `OPENAI_MODEL`.
+
+## Cómo se controla el gasto
+
+La demo está abierta a cualquiera y la factura la paga una tarjeta personal con un techo
+de 20 €/mes, así que el presupuesto se protege en embudo y no con una sola medida:
+
+| Capa | Qué hace | Dónde |
+|---|---|---|
+| 1 | 30 altas anónimas por hora y por IP | `supabase/config.toml` |
+| 2 | 3 generaciones por visitante y día | `estado_de_cuota()` |
+| 3 | Tope de gasto global diario (0,60 $) | `estado_de_cuota()` |
+| 4 | 1500 caracteres de entrada, 8 mensajes por conversación, 700 tokens de salida | `src/lib/limites.ts` |
+| 5 | Límite de gasto duro | panel de OpenAI |
+
+El gasto se calcula con los tokens **reales** que devuelve el modelo, no con estimaciones,
+y se guarda en `usage_events`. La comprobación ocurre antes de llamar al modelo, así que
+una petición bloqueada no cuesta nada.
+
+Dos decisiones que no son obvias:
+
+- **El servidor no se fía del historial que manda el cliente.** De la petición solo se usa
+  el último mensaje del usuario; el resto del contexto se reconstruye desde la base de
+  datos. Si no, cualquiera podría inflar el historial a su antojo o inventarse turnos de
+  asistente previos para condicionar la generación.
+- **`usage_events` no admite escrituras desde la sesión del usuario.** Poder borrar las
+  filas propias sería poder reiniciarse la cuota, así que se escribe con la service role key.
+
+## Cuentas
+
+| | Cómo entra | Cuota |
+|---|---|---|
+| Visitante | Sesión anónima automática, sin registro | 3 tarjetas al día |
+| Equipo | Email y contraseña, alta manual + fila en `team_members` | Sin tope |
+
+La pertenencia al equipo va en una tabla explícita y no se deduce de "tiene cuenta de
+email": abrir el sign-in anónimo obliga a dejar el registro abierto en Supabase, porque
+el alta anónima pasa por la misma puerta que el registro.
 
 ## Desarrollo local
 
-1. Copia `.env.example` a `.env.local` y rellena:
-   - `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` de tu proyecto Supabase.
-   - `OPENAI_API_KEY`.
-2. Aplica `supabase/schema.sql` en el SQL Editor de Supabase.
-3. Da de alta usuarios de prueba desde Authentication → Users (no hay pantalla de registro).
-4. `npm install && npm run dev`
+Necesitas Docker y la [CLI de Supabase](https://supabase.com/docs/guides/cli).
+
+```bash
+cp .env.example .env.local   # rellena OPENAI_API_KEY; las de Supabase las da `supabase start`
+supabase start
+supabase db reset            # aplica las migraciones
+npm install
+npm run seed:local           # crea ana@cardly.test (equipo) y luis@cardly.test
+npm run dev
+```
+
+Contraseña de las dos cuentas de prueba: `test123456`.
+
+| Comando | Para qué |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm test` | Tests de la aritmética del presupuesto |
+| `npm run seed:local` | Cuentas de prueba |
+| `npm run og` | Regenera `public/og.png` |
 
 ## Estructura
 
-- `src/app/(app)` — layout con sidebar de conversaciones + páginas de chat.
-- `src/app/login` — login por email/contraseña.
-- `src/app/api/chat` — endpoint que genera la tarjeta y persiste los mensajes.
-- `src/lib/prompt.ts` — reglas de negocio del asistente.
-- `supabase/schema.sql` — tablas `conversations` / `messages` y políticas RLS.
+```
+src/app/(app)        Layout con la barra lateral, chat, 404 y frontera de error
+src/app/(app)/admin  Panel de uso y coste, solo para el equipo
+src/app/api/chat     Genera la tarjeta: cuota, límites, persistencia y contabilidad
+src/lib/limites.ts   Topes y tarifas de OpenAI
+src/lib/cuota.ts     Consulta de cuota y registro del consumo
+src/lib/prompt.ts    Reglas del asistente y versión (hash de su contenido)
+src/lib/log.ts       Trazas en una línea de JSON
+supabase/migrations  Esquema, RLS, cuotas, limpieza y resúmenes
+```
+
+## Calidad
+
+`PROMPT_VERSION` es un hash del propio prompt, no un número a mano: cambiar el texto
+cambia la salida de todo el equipo, y con el hash es imposible que la versión registrada
+y el texto real se desincronicen. Cada generación y cada voto 👍/👎 guardan con qué
+versión se hicieron, y `/admin` enseña el porcentaje de acierto de cada una.
+
+## Despliegue
+
+1. Proyecto de Supabase, con las migraciones de `supabase/migrations` aplicadas.
+2. En Authentication → Providers, activar las sesiones anónimas.
+3. Variables de entorno en Vercel: las de `.env.example`.
+4. Añadir tu usuario a `team_members` para tener acceso a `/admin`.
+5. Programar `limpiar_visitantes_antiguos()` con pg_cron.
