@@ -18,6 +18,22 @@ Está publicado como demo abierta: se puede probar sin registrarse.
   equipo) y Postgres con RLS por usuario.
 - OpenAI `gpt-5.5`, configurable con `OPENAI_MODEL`.
 
+## Identidad
+
+Todas las interfaces de chat con IA minimalistas se parecen entre sí, así que
+Cardly toma prestado de Ubuntu lo que la distingue sin añadir un solo elemento
+a la pantalla: su naranja (`#E95420`), la berenjena del modo oscuro y la
+tipografía Ubuntu Sans. Es un guiño, no un disfraz: nada aquí imita la estética
+corporativa de Canonical.
+
+El logotipo es un arco con los terminales cortados en diagonal; el favicon es
+el mismo arco sin los cortes, porque a 16 px no se distinguen y solo ensucian.
+Cada versión está dibujada para el tamaño donde vive.
+
+El contraste está medido, no estimado: el naranja `500` vale para gráficos pero
+no para texto (3,65), así que todo relleno con texto blanco usa el `600` (4,86)
+y el texto secundario va en un token `--muted` con un valor por modo.
+
 ## Cómo se controla el gasto
 
 La demo está abierta a cualquiera y la factura la paga una tarjeta personal con un techo
