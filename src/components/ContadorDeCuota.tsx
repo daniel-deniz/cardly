@@ -23,14 +23,17 @@ export function ContadorDeCuota({ restantes }: { restantes: Restantes }) {
       }`}
     >
       {agotado ? (
-        "Sin tarjetas por hoy"
+        <>
+          <span className="sm:hidden">0 / {LIMITES.generacionesPorDia}</span>
+          <span className="hidden sm:inline">Sin tarjetas por hoy</span>
+        </>
       ) : (
         <>
-          {restantes.quedan}
-          <span className="hidden sm:inline"> de {LIMITES.generacionesPorDia}</span>
-          <span className="sr-only"> tarjetas restantes hoy</span>
+          {/* Suelto, un "2" no dice nada; con el total al lado se entiende solo. */}
+          {restantes.quedan} / {LIMITES.generacionesPorDia}
         </>
       )}
+      <span className="sr-only"> tarjetas restantes hoy</span>
     </span>
   );
 }

@@ -189,13 +189,15 @@ export async function POST(req: Request) {
     consumeSseStream: ({ stream }) => {
       void stream.pipeTo(new WritableStream()).catch(() => {});
     },
-    onFinish: async ({ responseMessage, isAborted }) => {
+    onFinish: async ({ responseMessage }) => {
       // El gasto se anota siempre: los tokens se han consumido aunque nadie
       // llegara a leer la respuesta.
       await anotarConsumo();
 
-      if (isAborted) return;
-
+      // Lo que ya se había generado se guarda aunque el visitante parase o
+      // cerrase la pestaña: es lo que vio en pantalla, y que al recargar
+      // desapareciera sería más raro que una tarjeta a medias. Además deja la
+      // conversación coherente, sin una pregunta sin respuesta.
       const texto = textoDe(responseMessage);
       if (!texto) return;
 

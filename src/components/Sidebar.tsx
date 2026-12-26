@@ -1,10 +1,21 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { LogOut, Plus } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { LogOut, Menu, Plus, X } from "lucide-react";
 import type { ConversationSummary } from "@/lib/conversations";
 import { CardlyAvatar } from "@/components/CardlyAvatar";
 import { ConversationItem } from "@/components/ConversationItem";
 import { signOut } from "@/app/login/actions";
 
+/**
+ * En pantallas anchas es una columna fija; por debajo de `md` se convierte en un
+ * cajón que se abre desde el botón de la esquina.
+ *
+ * El estado vive aquí y no en el layout para no tener que convertir el layout en
+ * componente de cliente solo por esto.
+ */
 export function Sidebar({
   conversations,
   userEmail,
@@ -13,56 +24,100 @@ export function Sidebar({
   /** null cuando quien mira es un visitante de la demo, con sesión anónima o sin ninguna. */
   userEmail: string | null;
 }) {
+  const [abierta, setAbierta] = useState(false);
+  const pathname = usePathname();
+  const [pathnameAnterior, setPathnameAnterior] = useState(pathname);
+
+  // Al cambiar de conversación en móvil, el cajón se queda tapando el chat.
+  // Se ajusta durante el render y no en un efecto: así React lo resuelve en la
+  // misma pasada, sin un repintado intermedio con el cajón todavía abierto.
+  if (pathname !== pathnameAnterior) {
+    setPathnameAnterior(pathname);
+    setAbierta(false);
+  }
+
   return (
-    <aside className="flex h-full w-72 shrink-0 flex-col border-r border-border-subtle bg-surface">
-      <div className="flex items-center gap-2 px-4 pb-2 pt-4">
-        <CardlyAvatar size={28} />
-        <span className="text-sm font-semibold">Cardly</span>
-      </div>
+    <>
+      <button
+        type="button"
+        onClick={() => setAbierta(true)}
+        aria-label="Abrir el menú de conversaciones"
+        aria-expanded={abierta}
+        className="fixed left-3 top-3 z-50 grid size-9 place-items-center rounded-full bg-surface-strong text-neutral-600 shadow-sm ring-1 ring-border-subtle md:hidden dark:text-neutral-300"
+      >
+        <Menu className="size-4" />
+      </button>
 
-      <div className="p-3">
-        <Link
-          href="/"
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600"
-        >
-          <Plus className="size-4" />
-          Nueva conversación
-        </Link>
-      </div>
+      {abierta && (
+        <div
+          onClick={() => setAbierta(false)}
+          aria-hidden
+          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+        />
+      )}
 
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-2">
-        {conversations.map((conversation) => (
-          <ConversationItem key={conversation.id} conversation={conversation} />
-        ))}
-        {conversations.length === 0 && (
-          <p className="px-3 py-2 text-sm text-neutral-500">Aún no hay conversaciones.</p>
-        )}
-      </nav>
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-72 shrink-0 flex-col border-r border-border-subtle bg-surface transition-transform duration-200 md:static md:h-full md:translate-x-0 ${
+          abierta ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex items-center gap-2 px-4 pb-2 pt-4">
+          <CardlyAvatar size={28} />
+          <span className="text-sm font-semibold">Cardly</span>
+          <button
+            type="button"
+            onClick={() => setAbierta(false)}
+            aria-label="Cerrar el menú"
+            className="ml-auto grid size-8 place-items-center rounded-full text-neutral-500 hover:bg-neutral-200 md:hidden dark:hover:bg-neutral-800"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
 
-      <div className="border-t border-border-subtle p-3">
-        {userEmail ? (
-          <div className="flex items-center gap-2">
-            <p className="min-w-0 flex-1 truncate text-xs text-neutral-500">{userEmail}</p>
-            <form action={signOut}>
-              <button
-                type="submit"
-                aria-label="Cerrar sesión"
-                title="Cerrar sesión"
-                className="grid size-8 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
-              >
-                <LogOut className="size-4" />
-              </button>
-            </form>
-          </div>
-        ) : (
-          <p className="text-xs leading-relaxed text-neutral-500">
-            Estás probando la demo pública.{" "}
-            <Link href="/login" className="underline underline-offset-2 hover:text-foreground">
-              Entrar con una cuenta
-            </Link>
-          </p>
-        )}
-      </div>
-    </aside>
+        <div className="p-3">
+          <Link
+            href="/"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-500 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-600"
+          >
+            <Plus className="size-4" />
+            Nueva conversación
+          </Link>
+        </div>
+
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2">
+          {conversations.map((conversation) => (
+            <ConversationItem key={conversation.id} conversation={conversation} />
+          ))}
+          {conversations.length === 0 && (
+            <p className="px-3 py-2 text-sm text-neutral-500">Aún no hay conversaciones.</p>
+          )}
+        </nav>
+
+        <div className="border-t border-border-subtle p-3">
+          {userEmail ? (
+            <div className="flex items-center gap-2">
+              <p className="min-w-0 flex-1 truncate text-xs text-neutral-500">{userEmail}</p>
+              <form action={signOut}>
+                <button
+                  type="submit"
+                  aria-label="Cerrar sesión"
+                  title="Cerrar sesión"
+                  className="grid size-8 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
+                >
+                  <LogOut className="size-4" />
+                </button>
+              </form>
+            </div>
+          ) : (
+            <p className="text-xs leading-relaxed text-neutral-500">
+              Estás probando la demo pública.{" "}
+              <Link href="/login" className="underline underline-offset-2 hover:text-foreground">
+                Entrar con una cuenta
+              </Link>
+            </p>
+          )}
+        </div>
+      </aside>
+    </>
   );
 }

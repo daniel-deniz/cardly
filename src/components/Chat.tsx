@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Square } from "lucide-react";
 import type { Restantes } from "@/lib/cuota";
+import { LIMITES } from "@/lib/limites";
 import { CardlyAvatar } from "@/components/CardlyAvatar";
 import { ContadorDeCuota } from "@/components/ContadorDeCuota";
 import { CopyButton } from "@/components/CopyButton";
@@ -48,8 +49,9 @@ export function Chat({
   // La página de conversación nueva genera un id por render; se congela aquí para que
   // un router.refresh() no cambie el id del chat a media conversación.
   const [chatId] = useState(conversationId);
+  const campoRef = useRef<HTMLTextAreaElement>(null);
 
-  const { messages, sendMessage, status } = useChat({
+  const { messages, sendMessage, status, stop } = useChat({
     id: chatId,
     messages: initialMessages,
     transport: new DefaultChatTransport({ api: "/api/chat" }),
@@ -95,11 +97,22 @@ export function Chat({
     setInput("");
   };
 
+  // El textarea crece con el texto hasta el max-h-40 que fija la clase.
+  useEffect(() => {
+    const campo = campoRef.current;
+    if (!campo) return;
+    campo.style.height = "auto";
+    campo.style.height = `${campo.scrollHeight}px`;
+  }, [input]);
+
   const sinMensajes = messages.length === 0;
+  // El contador solo aparece cerca del tope, para no meter ruido todo el rato.
+  const quedanPocosCaracteres = input.length > LIMITES.caracteresPorMensaje - 200;
 
   return (
     <div className="flex h-full flex-col bg-background">
-      <header className="flex items-center gap-3 border-b border-border-subtle px-6 py-3">
+      {/* pl-14 en móvil deja sitio al botón del cajón de conversaciones. */}
+      <header className="flex items-center gap-3 border-b border-border-subtle py-3 pl-14 pr-4 md:px-6">
         <CardlyAvatar size={36} />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold leading-tight">Cardly</p>
@@ -111,7 +124,11 @@ export function Chat({
         <ThemeToggle />
       </header>
 
-      <div ref={hiloRef} onScroll={alHacerScroll} className="flex-1 overflow-y-auto px-6 py-6">
+      <div
+        ref={hiloRef}
+        onScroll={alHacerScroll}
+        className="flex-1 overflow-y-auto px-4 py-5 md:px-6 md:py-6"
+      >
         <div className="mx-auto max-w-2xl">
           {sinMensajes ? (
             <div className="flex flex-col items-center gap-4 pt-10 text-center">
@@ -194,29 +211,61 @@ export function Chat({
         </div>
       </div>
 
-      <div className="px-6 pb-6">
+      <div className="px-4 pb-4 md:px-6 md:pb-6">
         <form
           onSubmit={(event) => {
             event.preventDefault();
             enviar(input);
           }}
-          className="mx-auto flex max-w-2xl items-center gap-2 rounded-full border border-border-subtle bg-surface-strong py-2 pl-5 pr-2 focus-within:border-brand-400"
+          className="mx-auto flex max-w-2xl items-end gap-2 rounded-3xl border border-border-subtle bg-surface-strong py-2 pl-4 pr-2 focus-within:border-brand-400"
         >
-          <input
+          <textarea
+            ref={campoRef}
             value={input}
             onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              // Enter envía y Mayúsculas+Enter hace salto de línea, como en
+              // cualquier chat. Un bug se describe en párrafos, así que el campo
+              // tiene que admitir varias líneas.
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                enviar(input);
+              }
+            }}
+            rows={1}
+            maxLength={LIMITES.caracteresPorMensaje}
             placeholder="Describe la funcionalidad o el bug…"
-            className="flex-1 bg-transparent text-sm outline-none placeholder:text-neutral-500"
+            aria-label="Describe la funcionalidad o el bug"
+            className="max-h-40 flex-1 resize-none bg-transparent py-1.5 text-sm outline-none placeholder:text-neutral-500"
           />
-          <button
-            type="submit"
-            disabled={isBusy || !input.trim()}
-            aria-label="Enviar"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-500 text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ArrowUp className="size-4" />
-          </button>
+
+          {isBusy ? (
+            <button
+              type="button"
+              onClick={() => stop()}
+              aria-label="Parar la generación"
+              title="Parar"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-neutral-700 text-white transition-colors hover:bg-neutral-800 dark:bg-neutral-600 dark:hover:bg-neutral-500"
+            >
+              <Square className="size-3.5 fill-current" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!input.trim()}
+              aria-label="Enviar"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-500 text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ArrowUp className="size-4" />
+            </button>
+          )}
         </form>
+
+        {quedanPocosCaracteres && (
+          <p className="mx-auto mt-1.5 max-w-2xl px-2 text-right text-xs text-neutral-500 tabular-nums">
+            {input.length} / {LIMITES.caracteresPorMensaje}
+          </p>
+        )}
       </div>
     </div>
   );
