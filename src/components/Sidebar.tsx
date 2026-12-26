@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, Plus, X } from "lucide-react";
+import { CodeXml, LogOut, Menu, Plus, X } from "lucide-react";
 import type { ConversationSummary } from "@/lib/conversations";
 import { CardlyAvatar } from "@/components/CardlyAvatar";
 import { ConversationItem } from "@/components/ConversationItem";
@@ -109,12 +109,23 @@ export function Sidebar({
               </form>
             </div>
           ) : (
-            <p className="text-xs leading-relaxed text-neutral-500">
-              Estás probando la demo pública.{" "}
-              <Link href="/login" className="underline underline-offset-2 hover:text-foreground">
-                Entrar con una cuenta
-              </Link>
-            </p>
+            <div className="space-y-1.5 text-xs leading-relaxed text-neutral-500">
+              <p>
+                Estás probando la demo pública.{" "}
+                <Link href="/login" className="underline underline-offset-2 hover:text-foreground">
+                  Entrar con una cuenta
+                </Link>
+              </p>
+              <a
+                href="https://github.com/daniel-deniz/cardly"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 underline underline-offset-2 hover:text-foreground"
+              >
+                <CodeXml className="size-3.5" />
+                Ver el código
+              </a>
+            </div>
           )}
         </div>
       </aside>

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed:local": "node --env-file=.env.local scripts/seed-local.mjs"
+    "seed:local": "node --env-file=.env.local scripts/seed-local.mjs",
+    "og": "node scripts/generar-og.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.144",

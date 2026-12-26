@@ -10,6 +10,7 @@ import { LIMITES } from "@/lib/limites";
 import { CardlyAvatar } from "@/components/CardlyAvatar";
 import { ContadorDeCuota } from "@/components/ContadorDeCuota";
 import { CopyButton } from "@/components/CopyButton";
+import { EjemploDeTarjeta } from "@/components/EjemploDeTarjeta";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TypingIndicator } from "@/components/TypingIndicator";
 
@@ -131,15 +132,26 @@ export function Chat({
       >
         <div className="mx-auto max-w-2xl">
           {sinMensajes ? (
-            <div className="flex flex-col items-center gap-4 pt-10 text-center">
+            <div className="flex flex-col items-center gap-4 pt-6 text-center md:pt-10">
               <CardlyAvatar size={72} />
               <div>
-                <p className="text-base font-semibold">¿Qué convertimos en tarjeta?</p>
-                <p className="mt-1 text-sm text-neutral-500">
-                  Cuéntame la funcionalidad o el bug con tus palabras. Yo le doy el formato.
+                <h1 className="text-balance text-lg font-semibold md:text-xl">
+                  Convierte una idea suelta en una tarjeta lista para el kanban
+                </h1>
+                <p className="mx-auto mt-2 max-w-md text-balance text-sm text-neutral-500">
+                  Cuéntame una funcionalidad o un bug con tus palabras. Te lo devuelvo con
+                  título, descripción, requisitos y criterios de validación, en un formato
+                  igual para todo el equipo.
                 </p>
               </div>
-              <div className="mt-2 flex w-full flex-col gap-2">
+
+              <EjemploDeTarjeta />
+
+              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+                Pruébalo con un ejemplo
+              </p>
+
+              <div className="flex w-full flex-col gap-2">
                 {SUGERENCIAS.map((sugerencia) => (
                   <button
                     key={sugerencia}
