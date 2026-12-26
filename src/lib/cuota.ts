@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { LIMITES, MODELO, costeEnMicros, type Consumo } from "@/lib/limites";
+import { LIMITES, MODELO, costeEnMicros, type Consumo, type MotivoDeCuota } from "@/lib/limites";
 import { log } from "@/lib/log";
 import { PROMPT_VERSION } from "@/lib/prompt";
 
@@ -13,7 +13,7 @@ export type EstadoDeCuota = {
 
 export type Veredicto =
   | { permitido: true; restantes: number | null }
-  | { permitido: false; motivo: string; restantes: number };
+  | { permitido: false; motivo: string; restantes: number; codigo: MotivoDeCuota };
 
 /** Una sola consulta: gasto propio del día, gasto global de la demo y si eres del equipo. */
 export async function consultarCuota(
@@ -52,6 +52,7 @@ export function evaluarCuota(estado: EstadoDeCuota): Veredicto {
     return {
       permitido: false,
       restantes: 0,
+      codigo: "global",
       motivo:
         "La demo ha alcanzado su límite de uso por hoy. Vuelve mañana y podrás generar más tarjetas.",
     };
@@ -63,6 +64,7 @@ export function evaluarCuota(estado: EstadoDeCuota): Veredicto {
     return {
       permitido: false,
       restantes: 0,
+      codigo: "personal",
       motivo: `Has usado las ${LIMITES.generacionesPorDia} tarjetas que incluye la demo por hoy. Vuelve mañana.`,
     };
   }

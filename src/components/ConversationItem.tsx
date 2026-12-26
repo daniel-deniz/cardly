@@ -64,7 +64,7 @@ export function ConversationItem({ conversation }: { conversation: ConversationS
   return (
     <div
       className={`group flex items-center gap-1 rounded-md pr-1 ${
-        esActiva ? "bg-neutral-200 dark:bg-neutral-800" : "hover:bg-neutral-200/60 dark:hover:bg-neutral-800/60"
+        esActiva ? "bg-neutral-200 dark:bg-neutral-800" : "hover:bg-black/5/60 dark:hover:bg-white/10/60"
       }`}
     >
       <Link href={`/c/${conversation.id}`} className="flex-1 truncate px-3 py-2 text-sm">

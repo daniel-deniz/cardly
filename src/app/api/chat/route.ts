@@ -2,7 +2,7 @@ import { openai } from "@ai-sdk/openai";
 import { streamText, type UIMessage, type ModelMessage } from "ai";
 import { createClient } from "@/lib/supabase/server";
 import { SYSTEM_PROMPT, PROMPT_VERSION } from "@/lib/prompt";
-import { LIMITES, MODELO, costeEnMicros } from "@/lib/limites";
+import { LIMITES, MODELO, costeEnMicros, MARCA_CUOTA } from "@/lib/limites";
 import { consultarCuota, evaluarCuota, registrarConsumo } from "@/lib/cuota";
 import { log, idCorto } from "@/lib/log";
 
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
       anonimo: user.is_anonymous ?? false,
       motivo: veredicto.motivo,
     });
-    return fallo(veredicto.motivo, 429);
+    return fallo(MARCA_CUOTA[veredicto.codigo] + veredicto.motivo, 429);
   }
 
   // RLS hace que la conversación de otro usuario sea indistinguible de una que

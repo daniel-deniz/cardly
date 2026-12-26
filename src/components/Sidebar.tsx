@@ -63,27 +63,32 @@ export function Sidebar({
           abierta ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center gap-2 px-4 pb-2 pt-4">
-          <CardlyLogo size={28} />
-          <span className="text-sm font-semibold">Cardly</span>
+        {/* La acción principal de Cardly es escribir en el cuadro de texto, no
+            abrir una conversación. Cuando «Nueva conversación» era una píldora
+            naranja a todo ancho, lo que más pesaba en pantalla era lo segundo.
+            Aquí es un «+» con etiqueta accesible y rótulo al pasar por encima:
+            discreto, pero no una adivinanza. */}
+        <div className="flex items-center gap-2 px-4 pb-3 pt-4">
+          <Link href="/" className="flex items-center gap-2 text-sm font-semibold">
+            <CardlyLogo size={24} />
+            Cardly
+          </Link>
+          <Link
+            href="/"
+            aria-label="Nueva conversación"
+            title="Nueva conversación"
+            className="ml-auto grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+          >
+            <Plus className="size-4" />
+          </Link>
           <button
             type="button"
             onClick={() => setAbierta(false)}
             aria-label="Cerrar el menú"
-            className="ml-auto grid size-8 place-items-center rounded-full text-muted hover:bg-neutral-200 md:hidden dark:hover:bg-neutral-800"
+            className="grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-black/5 md:hidden dark:hover:bg-white/10"
           >
             <X className="size-4" />
           </button>
-        </div>
-
-        <div className="p-3">
-          <Link
-            href="/"
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
-          >
-            <Plus className="size-4" />
-            Nueva conversación
-          </Link>
         </div>
 
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-2">
@@ -103,7 +108,7 @@ export function Sidebar({
                   href="/admin"
                   aria-label="Uso y coste"
                   title="Uso y coste"
-                  className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
+                  className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
                 >
                   <ChartNoAxesColumn className="size-4" />
                 </Link>
@@ -114,7 +119,7 @@ export function Sidebar({
                   type="submit"
                   aria-label="Cerrar sesión"
                   title="Cerrar sesión"
-                  className="grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
+                  className="grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
                 >
                   <LogOut className="size-4" />
                 </button>

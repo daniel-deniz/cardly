@@ -6,8 +6,9 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowUp, Square } from "lucide-react";
 import type { Restantes } from "@/lib/cuota";
-import { LIMITES } from "@/lib/limites";
+import { LIMITES, MARCA_CUOTA, type MotivoDeCuota } from "@/lib/limites";
 import { CardlyLogo } from "@/components/CardlyLogo";
+import { LimiteAlcanzado } from "@/components/LimiteAlcanzado";
 import { ContadorDeCuota } from "@/components/ContadorDeCuota";
 import { CopyButton } from "@/components/CopyButton";
 import { EjemploDeTarjeta } from "@/components/EjemploDeTarjeta";
@@ -53,14 +54,31 @@ export function Chat({
   const [chatId] = useState(conversationId);
   const campoRef = useRef<HTMLTextAreaElement>(null);
 
+  /* Lo que ve el contador. Parte de lo que dice el servidor y se corrige si
+     llega un 429. Se resincroniza al cambiar la prop, ajustando el estado en
+     el render y no con un efecto, que es lo que recomienda React. */
+  const [restantesVistos, setRestantesVistos] = useState(restantes);
+  const [restantesPrevios, setRestantesPrevios] = useState(restantes);
+  if (restantes !== restantesPrevios) {
+    setRestantesPrevios(restantes);
+    setRestantesVistos(restantes);
+  }
+
   const { messages, sendMessage, status, stop } = useChat({
     id: chatId,
     messages: initialMessages,
     transport: new DefaultChatTransport({ api: "/api/chat" }),
     onError: (error) => {
-      console.error("[Cardly] error en el chat", error);
+      const esCuota = Object.values(MARCA_CUOTA).some((m) => error.message.startsWith(m));
+      // Agotar la cuota no es un fallo, así que no ensucia la consola como tal.
+      if (!esCuota) console.error("[Cardly] error en el chat", error);
       failedRef.current = true;
       setChatError(error.message);
+      // El 429 es más reciente que el último render del servidor. Sin esto el
+      // contador seguiría diciendo "2 / 3" al lado de un panel que dice que no
+      // queda ninguna. router.refresh() no sirve aquí: remontaría el chat y se
+      // llevaría por delante el panel que acabamos de enseñar.
+      if (esCuota) setRestantesVistos({ tipo: "contador", quedan: 0 });
     },
     onFinish: () => {
       // Si ha fallado no tocamos la ruta: el refresh remontaría el componente y
@@ -109,20 +127,37 @@ export function Chat({
 
   const sinMensajes = messages.length === 0;
   // El contador solo aparece cerca del tope, para no meter ruido todo el rato.
+  /* Un 429 de cuota llega marcado con un prefijo, así que se distingue de un
+     error de verdad sin tener que leer el texto del mensaje. */
+  const cuotaAgotada = (() => {
+    if (!chatError) return null;
+    for (const [motivo, marca] of Object.entries(MARCA_CUOTA)) {
+      if (chatError.startsWith(marca)) {
+        return { motivo: motivo as MotivoDeCuota, mensaje: chatError.slice(marca.length) };
+      }
+    }
+    return null;
+  })();
+
   const quedanPocosCaracteres = input.length > LIMITES.caracteresPorMensaje - 200;
 
   return (
     <div className="flex h-full flex-col bg-background">
       {/* pl-14 en móvil deja sitio al botón del cajón de conversaciones. */}
       <header className="flex items-center gap-3 border-b border-border-subtle py-3 pl-14 pr-4 md:px-6">
-        <CardlyLogo size={36} />
+        {/* En escritorio la marca ya está en la barra lateral, a dos dedos de
+            aquí. Repetirla era ruido, así que solo aparece en móvil, donde la
+            barra está escondida en el cajón. */}
+        <div className="md:hidden">
+          <CardlyLogo size={28} />
+        </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold leading-tight">Cardly</p>
           <p className="truncate text-xs text-muted">
             {isBusy ? "Escribiendo…" : "Tu asistente de tarjetas de producto"}
           </p>
         </div>
-        <ContadorDeCuota restantes={restantes} />
+        <ContadorDeCuota restantes={restantesVistos} />
         <ThemeToggle />
       </header>
 
@@ -148,17 +183,19 @@ export function Chat({
 
               <EjemploDeTarjeta />
 
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-muted">
-                Pruébalo con un ejemplo
-              </p>
+              <p className="mt-1 text-xs text-muted">o prueba con un ejemplo</p>
 
+              {/* Sin relleno fijo: el borde basta para que se vean pulsables y
+                  el relleno aparece al pasar por encima. Tres cajas llenas
+                  competían con el cuadro de texto, que es lo que de verdad
+                  queremos que se use. */}
               <div className="flex w-full flex-col gap-2">
                 {SUGERENCIAS.map((sugerencia) => (
                   <button
                     key={sugerencia}
                     type="button"
                     onClick={() => enviar(sugerencia)}
-                    className="rounded-xl border border-border-subtle bg-surface px-4 py-3 text-left text-sm text-neutral-600 transition-colors hover:border-brand-400 hover:text-foreground dark:text-neutral-300"
+                    className="rounded-xl border border-border-subtle px-4 py-3 text-left text-sm text-muted transition-colors hover:border-brand-500 hover:bg-surface hover:text-foreground"
                   >
                     {sugerencia}
                   </button>
@@ -212,13 +249,21 @@ export function Chat({
                 </div>
               )}
 
-              {chatError && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
-                >
-                  {chatError}
-                </p>
+              {chatError && cuotaAgotada ? (
+                <LimiteAlcanzado
+                  motivo={cuotaAgotada.motivo}
+                  mensaje={cuotaAgotada.mensaje}
+                  esVisitante={restantesVistos.tipo === "contador"}
+                />
+              ) : (
+                chatError && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
+                  >
+                    {chatError}
+                  </p>
+                )
               )}
             </div>
           )}

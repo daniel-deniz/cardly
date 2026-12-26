@@ -31,6 +31,21 @@ export const LIMITES = {
 } as const;
 
 /**
+ * Prefijo con el que la ruta marca un 429 de cuota, para que el cliente pueda
+ * distinguirlo de un error de verdad y enseñar otra cosa.
+ *
+ * Va en una constante compartida y no en una cadena suelta en cada lado: si el
+ * texto cambiara solo en uno, el límite volvería a salir como error rojo y
+ * nadie se enteraría hasta verlo en producción.
+ */
+export const MARCA_CUOTA = {
+  personal: "[cuota:personal] ",
+  global: "[cuota:global] ",
+} as const;
+
+export type MotivoDeCuota = keyof typeof MARCA_CUOTA;
+
+/**
  * Precios en dólares por millón de tokens, tal y como los publica OpenAI
  * (developers.openai.com/api/docs/pricing, consultado el 2026-12-26).
  *
