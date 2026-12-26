@@ -75,7 +75,7 @@ export function ConversationItem({ conversation }: { conversation: ConversationS
         type="button"
         onClick={() => setRenombrando(true)}
         aria-label={`Renombrar ${conversation.title}`}
-        className="rounded p-1 text-neutral-500 opacity-0 hover:text-neutral-900 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-neutral-100"
+        className="rounded p-1 text-muted opacity-0 hover:text-neutral-900 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-neutral-100"
       >
         <Pencil className="size-3.5" />
       </button>
@@ -84,7 +84,7 @@ export function ConversationItem({ conversation }: { conversation: ConversationS
         type="button"
         onClick={borrar}
         aria-label={`Borrar ${conversation.title}`}
-        className="rounded p-1 text-neutral-500 opacity-0 hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100"
+        className="rounded p-1 text-muted opacity-0 hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100"
       >
         <Trash2 className="size-3.5" />
       </button>

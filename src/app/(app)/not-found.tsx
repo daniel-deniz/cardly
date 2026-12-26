@@ -13,7 +13,7 @@ export default function NotFound() {
       <CardlyLogo size={64} />
       <div>
         <p className="text-base font-semibold">Aquí no hay nada</p>
-        <p className="mx-auto mt-2 max-w-sm text-balance text-sm text-neutral-500">
+        <p className="mx-auto mt-2 max-w-sm text-balance text-sm text-muted">
           Puede que se haya borrado, que el enlace sea de otra persona o que no tengas acceso.
         </p>
       </div>

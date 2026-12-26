@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Ubuntu_Sans, Ubuntu_Sans_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+/**
+ * Ubuntu Sans en vez de Geist. No es nostalgia: todas las interfaces de chat
+ * con IA minimalistas se parecen entre sí, y la tipografía es lo que distingue
+ * a esta de las demás sin añadir ni un elemento a la pantalla.
+ *
+ * Las dos son variables, así que un solo fichero cubre todos los pesos.
+ */
+const ubuntuSans = Ubuntu_Sans({
+  variable: "--font-ubuntu-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const ubuntuMono = Ubuntu_Sans_Mono({
+  variable: "--font-ubuntu-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const TITULO = "Cardly - Tarjetas de producto listas para el kanban";
@@ -55,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${ubuntuSans.variable} ${ubuntuMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

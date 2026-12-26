@@ -19,7 +19,7 @@ export function ContadorDeCuota({ restantes }: { restantes: Restantes }) {
       className={`shrink-0 rounded-full border px-2.5 py-1 text-xs tabular-nums ${
         agotado
           ? "border-red-300 text-red-700 dark:border-red-900/60 dark:text-red-300"
-          : "border-border-subtle text-neutral-500"
+          : "border-border-subtle text-muted"
       }`}
     >
       {agotado ? (

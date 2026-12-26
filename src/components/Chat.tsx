@@ -118,7 +118,7 @@ export function Chat({
         <CardlyLogo size={36} />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold leading-tight">Cardly</p>
-          <p className="truncate text-xs text-neutral-500">
+          <p className="truncate text-xs text-muted">
             {isBusy ? "Escribiendo…" : "Tu asistente de tarjetas de producto"}
           </p>
         </div>
@@ -139,7 +139,7 @@ export function Chat({
                 <h1 className="text-balance text-lg font-semibold md:text-xl">
                   Convierte una idea suelta en una tarjeta lista para el kanban
                 </h1>
-                <p className="mx-auto mt-2 max-w-md text-balance text-sm text-neutral-500">
+                <p className="mx-auto mt-2 max-w-md text-balance text-sm text-muted">
                   Cuéntame una funcionalidad o un bug con tus palabras. Te lo devuelvo con
                   título, descripción, requisitos y criterios de validación, en un formato
                   igual para todo el equipo.
@@ -148,7 +148,7 @@ export function Chat({
 
               <EjemploDeTarjeta />
 
-              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+              <p className="mt-1 text-xs font-medium uppercase tracking-wide text-muted">
                 Pruébalo con un ejemplo
               </p>
 
@@ -250,7 +250,7 @@ export function Chat({
             maxLength={LIMITES.caracteresPorMensaje}
             placeholder="Describe la funcionalidad o el bug…"
             aria-label="Describe la funcionalidad o el bug"
-            className="max-h-40 flex-1 resize-none bg-transparent py-1.5 text-sm outline-none placeholder:text-neutral-500"
+            className="max-h-40 flex-1 resize-none bg-transparent py-1.5 text-sm outline-none placeholder:text-muted"
           />
 
           {isBusy ? (
@@ -276,7 +276,7 @@ export function Chat({
         </form>
 
         {quedanPocosCaracteres && (
-          <p className="mx-auto mt-1.5 max-w-2xl px-2 text-right text-xs text-neutral-500 tabular-nums">
+          <p className="mx-auto mt-1.5 max-w-2xl px-2 text-right text-xs text-muted tabular-nums">
             {input.length} / {LIMITES.caracteresPorMensaje}
           </p>
         )}

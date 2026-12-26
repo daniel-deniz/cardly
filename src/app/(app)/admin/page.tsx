@@ -55,7 +55,7 @@ export default async function AdminPage() {
       <div className="mx-auto max-w-3xl space-y-8">
         <header className="pl-10 md:pl-0">
           <h1 className="text-xl font-semibold">Uso y coste</h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-muted">
             Últimos 14 días. Prompt en uso: <code className="font-mono">{PROMPT_VERSION}</code>
           </p>
         </header>
@@ -83,7 +83,7 @@ export default async function AdminPage() {
           <h2 className="mb-2 text-sm font-semibold">Por día</h2>
           <div className="overflow-x-auto rounded-xl border border-border-subtle">
             <table className="w-full text-sm">
-              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-neutral-500">
+              <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">Día</th>
                   <th className="px-3 py-2 text-right font-medium">Tarjetas</th>
@@ -96,7 +96,7 @@ export default async function AdminPage() {
                   <tr key={dia.dia} className="border-t border-border-subtle">
                     <td className="px-3 py-2 tabular-nums">{dia.dia}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{dia.generaciones}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-neutral-500">
+                    <td className="px-3 py-2 text-right tabular-nums text-muted">
                       {dia.generaciones_anonimas}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
@@ -112,13 +112,13 @@ export default async function AdminPage() {
         <section>
           <h2 className="mb-2 text-sm font-semibold">Calidad por versión del prompt</h2>
           {votos.length === 0 ? (
-            <p className="rounded-xl border border-border-subtle px-3 py-4 text-sm text-neutral-500">
+            <p className="rounded-xl border border-border-subtle px-3 py-4 text-sm text-muted">
               Todavía no ha votado nadie ninguna tarjeta.
             </p>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-border-subtle">
               <table className="w-full text-sm">
-                <thead className="bg-surface text-left text-xs uppercase tracking-wide text-neutral-500">
+                <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">
                   <tr>
                     <th className="px-3 py-2 font-medium">Versión</th>
                     <th className="px-3 py-2 text-right font-medium">Sirven</th>
@@ -134,7 +134,7 @@ export default async function AdminPage() {
                         <td className="px-3 py-2 font-mono text-xs">
                           {fila.prompt_version}
                           {fila.prompt_version === PROMPT_VERSION && (
-                            <span className="ml-2 text-neutral-500">(en uso)</span>
+                            <span className="ml-2 text-muted">(en uso)</span>
                           )}
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">{fila.utiles}</td>
@@ -158,9 +158,9 @@ export default async function AdminPage() {
 function Dato({ titulo, valor, pie }: { titulo: string; valor: string; pie: string }) {
   return (
     <div className="rounded-xl border border-border-subtle bg-surface px-3 py-3">
-      <p className="text-xs text-neutral-500">{titulo}</p>
+      <p className="text-xs text-muted">{titulo}</p>
       <p className="mt-1 text-lg font-semibold tabular-nums">{valor}</p>
-      <p className="mt-0.5 text-xs text-neutral-500">{pie}</p>
+      <p className="mt-0.5 text-xs text-muted">{pie}</p>
     </div>
   );
 }

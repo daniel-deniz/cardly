@@ -23,7 +23,7 @@ export function CopyButton({ text }: { text: string }) {
       type="button"
       onClick={copy}
       aria-label="Copiar la tarjeta al portapapeles"
-      className="rounded-md px-2 py-1 text-xs text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+      className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
     >
       {state === "copied" ? "Copiado" : state === "error" ? "No se pudo copiar" : "Copiar tarjeta"}
     </button>

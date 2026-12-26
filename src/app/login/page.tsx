@@ -17,7 +17,7 @@ export default function LoginPage() {
           <CardlyLogo size={64} />
           <div>
             <h1 className="text-xl font-semibold">Cardly</h1>
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-muted">
               Inicia sesión con la cuenta que te ha dado el administrador.
             </p>
           </div>

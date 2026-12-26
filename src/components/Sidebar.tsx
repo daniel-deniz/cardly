@@ -70,7 +70,7 @@ export function Sidebar({
             type="button"
             onClick={() => setAbierta(false)}
             aria-label="Cerrar el menú"
-            className="ml-auto grid size-8 place-items-center rounded-full text-neutral-500 hover:bg-neutral-200 md:hidden dark:hover:bg-neutral-800"
+            className="ml-auto grid size-8 place-items-center rounded-full text-muted hover:bg-neutral-200 md:hidden dark:hover:bg-neutral-800"
           >
             <X className="size-4" />
           </button>
@@ -91,7 +91,7 @@ export function Sidebar({
             <ConversationItem key={conversation.id} conversation={conversation} />
           ))}
           {conversations.length === 0 && (
-            <p className="px-3 py-2 text-sm text-neutral-500">Aún no hay conversaciones.</p>
+            <p className="px-3 py-2 text-sm text-muted">Aún no hay conversaciones.</p>
           )}
         </nav>
 
@@ -103,25 +103,25 @@ export function Sidebar({
                   href="/admin"
                   aria-label="Uso y coste"
                   title="Uso y coste"
-                  className="grid size-8 shrink-0 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
+                  className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
                 >
                   <ChartNoAxesColumn className="size-4" />
                 </Link>
               )}
-              <p className="min-w-0 flex-1 truncate text-xs text-neutral-500">{userEmail}</p>
+              <p className="min-w-0 flex-1 truncate text-xs text-muted">{userEmail}</p>
               <form action={signOut}>
                 <button
                   type="submit"
                   aria-label="Cerrar sesión"
                   title="Cerrar sesión"
-                  className="grid size-8 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
+                  className="grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-neutral-200 hover:text-foreground dark:hover:bg-neutral-800"
                 >
                   <LogOut className="size-4" />
                 </button>
               </form>
             </div>
           ) : (
-            <div className="space-y-1.5 text-xs leading-relaxed text-neutral-500">
+            <div className="space-y-1.5 text-xs leading-relaxed text-muted">
               <p>
                 Estás probando la demo pública.{" "}
                 <Link href="/login" className="underline underline-offset-2 hover:text-foreground">

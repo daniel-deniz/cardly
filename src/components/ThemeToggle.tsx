@@ -24,7 +24,7 @@ export function ThemeToggle() {
       onClick={alternar}
       aria-label="Cambiar entre modo claro y oscuro"
       title="Cambiar entre modo claro y oscuro"
-      className="grid size-9 place-items-center rounded-full text-neutral-500 transition-colors hover:bg-surface hover:text-foreground"
+      className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-foreground"
     >
       <Moon className="size-4 dark:hidden" />
       <Sun className="hidden size-4 dark:block" />

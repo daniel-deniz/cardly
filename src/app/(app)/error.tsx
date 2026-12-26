@@ -28,7 +28,7 @@ export default function Error({
       <CardlyLogo size={64} />
       <div>
         <h1 className="text-lg font-semibold">Algo ha fallado por aquí</h1>
-        <p className="mx-auto mt-2 max-w-sm text-balance text-sm text-neutral-500">
+        <p className="mx-auto mt-2 max-w-sm text-balance text-sm text-muted">
           No se ha podido cargar esta pantalla. Si vuelve a pasar, recarga la página.
         </p>
       </div>
@@ -45,7 +45,7 @@ export default function Error({
       {/* El digest es lo único que permite cruzar lo que ve el usuario con la
           traza del servidor, donde sí está el error completo. */}
       {error.digest && (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-muted">
           Referencia: <code className="font-mono">{error.digest}</code>
         </p>
       )}

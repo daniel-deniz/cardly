@@ -12,6 +12,10 @@
   --surface: #f7f7f8;
   --surface-strong: #ffffff;
   --border-subtle: #e5e5e5;
+  /* Texto secundario. Es un token y no neutral-500 suelto porque ese gris
+     daba 4,43 sobre la superficie clara y 4,15 en oscuro: por debajo de AA en
+     los 28 sitios donde se usaba. Aquí solo hay un valor que corregir. */
+  --muted: #6b6b6b;
 }
 
 @theme inline {
@@ -20,8 +24,9 @@
   --color-surface: var(--surface);
   --color-surface-strong: var(--surface-strong);
   --color-border-subtle: var(--border-subtle);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-ubuntu-sans);
+  --font-mono: var(--font-ubuntu-mono);
 
   /* Naranja oficial de Ubuntu (#E95420, design.ubuntu.com). El 500 es la marca;
      para relleno con texto blanco hay que usar el 600, que es el primero que
@@ -36,19 +41,23 @@
   --color-brand-700: #9e3916;
 }
 
+/* El oscuro va sobre berenjena, el color con el que Ubuntu acompaña a su
+   naranja, en vez de gris neutro. Es lo que hace que esto no parezca otra
+   interfaz de chat más: el gris no es de nadie, la berenjena sí. */
 .dark {
   color-scheme: dark;
-  --background: #0b0b0c;
-  --foreground: #ededed;
-  --surface: #161618;
-  --surface-strong: #1e1e21;
-  --border-subtle: #2a2a2e;
+  --background: #1a0011;
+  --foreground: #f2e9ee;
+  --surface: #27041b;
+  --surface-strong: #330b25;
+  --border-subtle: #452038;
+  --muted: #b5a3ae;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-ubuntu-sans), system-ui, sans-serif;
 }
 
 @keyframes cardly-aparece {
