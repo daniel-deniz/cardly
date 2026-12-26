@@ -102,9 +102,28 @@ src/app/api/chat     Genera la tarjeta: cuota, límites, persistencia y contabil
 src/lib/limites.ts   Topes y tarifas de OpenAI
 src/lib/cuota.ts     Consulta de cuota y registro del consumo
 src/lib/prompt.ts    Reglas del asistente y versión (hash de su contenido)
+src/lib/visitas.ts   Recuento de visitas, con huella de un día
 src/lib/log.ts       Trazas en una línea de JSON
 supabase/migrations  Esquema, RLS, cuotas, limpieza y resúmenes
 ```
+
+## Medir si la demo funciona
+
+El gasto dice si esto sobrevive; la conversión, si merece la pena que
+sobreviva. Hasta tener el dato no se sabía cuánta gente llegaba y se iba sin
+escribir nada, porque la sesión anónima no se crea hasta que alguien envía algo.
+
+Las visitas se cuentan en el servidor, dentro de `after()`, así que se registran
+con la respuesta ya enviada y no añaden latencia. **No se guarda ninguna IP**:
+se almacena un hash de IP + navegador con una sal que cambia cada día, de forma
+que la misma persona produce huellas distintas de un día para otro. Sirve para
+contar cuántos, nunca para seguir a nadie, y la limpieza programada se lleva las
+huellas pasada una semana.
+
+Los rastreadores y los previsualizadores de enlaces (LinkedIn, Google, curl…) se
+descartan por `user-agent`: si contaran, la conversión mentiría. La conversión
+compara generaciones **de visitante** contra visitantes; si entraran también las
+del equipo, usar Cardly uno mismo inflaría el número.
 
 ## Calidad
 

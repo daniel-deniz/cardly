@@ -10,6 +10,8 @@ type FilaDeUso = {
   generaciones: number;
   generaciones_anonimas: number;
   coste_micros: number;
+  visitantes: number;
+  vistas: number;
 };
 
 type FilaDeFeedback = {
@@ -47,6 +49,19 @@ export default async function AdminPage() {
   const hoy = dias.at(-1);
   const totalMicros = dias.reduce((suma, dia) => suma + Number(dia.coste_micros), 0);
   const totalGeneraciones = dias.reduce((suma, dia) => suma + Number(dia.generaciones), 0);
+  const totalVisitantes = dias.reduce((suma, dia) => suma + Number(dia.visitantes), 0);
+  const totalDeVisitantes = dias.reduce(
+    (suma, dia) => suma + Number(dia.generaciones_anonimas),
+    0
+  );
+  /* La pregunta que decide si la demo sirve: de cada cien que entran, cuántos
+     llegan a pedir una tarjeta. El gasto dice si sobrevive; esto, si merece la
+     pena que sobreviva.
+     Solo cuentan las generaciones de visitante: si entraran también las del
+     equipo, usar Cardly uno mismo inflaría la conversión y el número dejaría
+     de medir la demo. */
+  const conversion =
+    totalVisitantes === 0 ? null : (totalDeVisitantes / totalVisitantes) * 100;
   // Lo que costaría un mes al ritmo de estas dos semanas.
   const proyeccionMensual = (totalMicros / dias.length) * 30;
 
@@ -73,9 +88,9 @@ export default async function AdminPage() {
             pie="a este ritmo"
           />
           <Dato
-            titulo="Tarjetas hoy"
-            valor={String(hoy?.generaciones ?? 0)}
-            pie={`${hoy?.generaciones_anonimas ?? 0} de visitantes`}
+            titulo="Conversión"
+            valor={conversion === null ? "—" : `${Math.round(conversion)} %`}
+            pie={`${totalDeVisitantes} de ${totalVisitantes} visitantes`}
           />
         </section>
 
@@ -86,8 +101,9 @@ export default async function AdminPage() {
               <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">Día</th>
-                  <th className="px-3 py-2 text-right font-medium">Tarjetas</th>
                   <th className="px-3 py-2 text-right font-medium">Visitantes</th>
+                  <th className="px-3 py-2 text-right font-medium">Tarjetas</th>
+                  <th className="px-3 py-2 text-right font-medium">Conversión</th>
                   <th className="px-3 py-2 text-right font-medium">Coste</th>
                 </tr>
               </thead>
@@ -95,9 +111,14 @@ export default async function AdminPage() {
                 {dias.map((dia) => (
                   <tr key={dia.dia} className="border-t border-border-subtle">
                     <td className="px-3 py-2 tabular-nums">{dia.dia}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{dia.visitantes}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{dia.generaciones}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted">
-                      {dia.generaciones_anonimas}
+                      {Number(dia.visitantes) === 0
+                        ? "—"
+                        : `${Math.round(
+                            (Number(dia.generaciones_anonimas) / Number(dia.visitantes)) * 100
+                          )} %`}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
                       {dolares(Number(dia.coste_micros))} $
