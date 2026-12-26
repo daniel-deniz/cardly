@@ -154,7 +154,7 @@ export function Chat({
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold leading-tight">Cardly</p>
           <p className="truncate text-xs text-muted">
-            {isBusy ? "Escribiendo…" : "Tu asistente de tarjetas de producto"}
+            {isBusy ? "Escribiendo…" : "Funcionalidades y bugs, en formato de tarjeta"}
           </p>
         </div>
         <ContadorDeCuota restantes={restantesVistos} />
@@ -175,9 +175,8 @@ export function Chat({
                   Convierte una idea suelta en una tarjeta lista para el kanban
                 </h1>
                 <p className="mx-auto mt-2 max-w-md text-balance text-sm text-muted">
-                  Cuéntame una funcionalidad o un bug con tus palabras. Te lo devuelvo con
-                  título, descripción, requisitos y criterios de validación, en un formato
-                  igual para todo el equipo.
+                  Descríbelo con tus palabras y recibes título, descripción, requisitos y
+                  criterios de validación. El mismo formato, lo escriba quien lo escriba.
                 </p>
               </div>
 

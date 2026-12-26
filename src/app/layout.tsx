@@ -21,7 +21,7 @@ const ubuntuMono = Ubuntu_Sans_Mono({
   display: "swap",
 });
 
-const TITULO = "Cardly - Tarjetas de producto listas para el kanban";
+const TITULO = "Cardly · Tarjetas de producto listas para el kanban";
 const DESCRIPCION =
   "Describe una funcionalidad o un bug con tus palabras y Cardly te devuelve una tarjeta con título, descripción, requisitos y criterios de validación. Pruébalo sin registrarte.";
 
